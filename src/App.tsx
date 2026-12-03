@@ -166,28 +166,12 @@ export function App() {
         {route === 'dismantle' && <DismantlePage onNavigate={handleNavigate} />}
 
         {route === 'submit' && (
-          <>
-            <section className="subpage-banner" aria-labelledby="submit-page-banner">
-              <div className="container">
-                <span className="mono-label" style={{ color: '#C8EB00' }}>
-                  Online Form · Find Your Voice
-                </span>
-                <h1 id="submit-page-banner" className="subpage-banner-title">
-                  Share Your Idea With Leadership
-                </h1>
-                <p className="subpage-banner-lead">
-                  Every idea receives a Case ID, enters the public accountability dashboard, and
-                  calls for a written institutional response.
-                </p>
-              </div>
-            </section>
-            <SubmissionSection
-              selectedPillar={selectedPillar}
-              onPillarChange={setSelectedPillar}
-              onSubmitProposal={handleSubmitProposal}
-              onInspectSubmitted={handleInspectSubmitted}
-            />
-          </>
+          <SubmissionSection
+            selectedPillar={selectedPillar}
+            onPillarChange={setSelectedPillar}
+            onSubmitProposal={handleSubmitProposal}
+            onInspectSubmitted={handleInspectSubmitted}
+          />
         )}
 
         {route === 'tracker' && (

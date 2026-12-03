@@ -62,21 +62,29 @@ describe('Present ≠ Included Multi-Page Application', () => {
     const header = screen.getByRole('banner');
     await user.click(within(header).getByRole('link', { name: /SHARE YOUR IDEA/i }));
 
+    expect(screen.getByRole('heading', { name: /SHARE YOUR IDEA\./i })).toBeInTheDocument();
+    expect(screen.getByText(/Live Leadership Letter Preview/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /WHAT HAPPENS NEXT/i })).toBeInTheDocument();
+
+    await user.selectOptions(
+      screen.getByLabelText(/TARGET OFFICE/i),
+      'Student Affairs & Campus Governance'
+    );
     await user.type(
-      screen.getByLabelText(/3\. Proposal Headline/i),
+      screen.getByLabelText(/PROPOSAL HEADLINE/i),
       'Fund evening childcare grants for student parents'
     );
     await user.type(
-      screen.getByLabelText(/4\. Observed Barrier or Exclusion/i),
+      screen.getByLabelText(/WHAT IS IN YOUR WAY\?/i),
       'Evening seminar participation drops for caregiving students without subsidized care.'
     );
     await user.type(
-      screen.getByLabelText(/5\. Concrete Policy or Practice Change/i),
+      screen.getByLabelText(/WHAT WOULD FIX IT\?/i),
       'Provide semester childcare microgrants administered through Financial Aid.'
     );
 
     await user.click(
-      screen.getByRole('button', { name: /Submit Proposal to Public Tracker/i })
+      screen.getByRole('button', { name: /SEND YOUR IDEA/i })
     );
 
     const thankYou = screen.getByTestId('thank-you-view');

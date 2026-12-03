@@ -13,6 +13,7 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
     currentRoute === 'listen' ||
     currentRoute === 'measure' ||
     currentRoute === 'dismantle' ||
+    currentRoute === 'submit' ||
     currentRoute === 'tracker';
 
   return (

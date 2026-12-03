@@ -12,6 +12,7 @@ export function Footer({ currentRoute, onNavigate, onResetDemoData }: FooterProp
     currentRoute === 'listen' ||
     currentRoute === 'measure' ||
     currentRoute === 'dismantle' ||
+    currentRoute === 'submit' ||
     currentRoute === 'tracker';
 
   if (isCompactPillar) {

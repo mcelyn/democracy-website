@@ -19,8 +19,7 @@ export function SubmissionSection({
   const [title, setTitle] = useState('');
   const [barrierObserved, setBarrierObserved] = useState('');
   const [proposedChange, setProposedChange] = useState('');
-  const [successMetric, setSuccessMetric] = useState('');
-  const [attributionMode, setAttributionMode] = useState<AttributionMode>('named');
+  const [attributionMode, setAttributionMode] = useState<AttributionMode>('confidential');
   const [authorName, setAuthorName] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [submittedRecord, setSubmittedRecord] = useState<ProposalRecord | null>(null);
@@ -38,29 +37,24 @@ export function SubmissionSection({
     setTitle(found.title);
     setBarrierObserved(found.barrierObserved);
     setProposedChange(found.proposedChange);
-    setSuccessMetric(found.successMetric);
   };
 
   const formattedAuthor =
     attributionMode === 'confidential'
-      ? 'Confidential Submission (Protected Non-Retaliation Channel)'
+      ? 'Confidential Channel (Protected Non-Retaliation)'
       : authorName.trim() || 'Campus Community Member';
 
   const formalLetter = [
     `TO: ${targetOffice}`,
     `FROM: ${formattedAuthor}`,
-    `FRAMEWORK PILLAR: ${selectedPillar.toUpperCase()}`,
-    `SUBJECT: ${title.trim() || '[Proposal Title]'}`,
+    `PILLAR: ${selectedPillar.toUpperCase()}`,
+    `PROPOSAL: ${title.trim() || '[Proposal headline]'}`,
     '',
-    '1. OBSERVED BARRIER / LIVED EXPERIENCE:',
-    barrierObserved.trim() || '[Describe who is affected or excluded and what current practice falls short.]',
+    'BARRIER:',
+    barrierObserved.trim() || '[What is in your way.]',
     '',
-    '2. PROPOSED INSTITUTIONAL CHANGE:',
-    proposedChange.trim() || '[Specify the policy, funding, or procedural change leadership should adopt.]',
-    '',
-    '3. HOW SUCCESS SHOULD BE MEASURED & EXPLAINED:',
-    successMetric.trim() ||
-      '[Define measurable outcomes and request a published institutional rationale in the public tracker.]',
+    'PROPOSED FIX:',
+    proposedChange.trim() || '[Concrete policy or practice change.]',
   ].join('\n');
 
   const handleSubmit = (event: React.FormEvent) => {
@@ -68,7 +62,7 @@ export function SubmissionSection({
 
     if (!title.trim() || !barrierObserved.trim() || !proposedChange.trim()) {
       setErrorMsg(
-        'Please complete the proposal title, observed barrier, and proposed institutional change before submitting.'
+        'Please include a proposal headline, the barrier, and what would fix it.'
       );
       return;
     }
@@ -88,9 +82,7 @@ export function SubmissionSection({
       attributionMode,
       barrierObserved: barrierObserved.trim(),
       proposedChange: proposedChange.trim(),
-      successMetric:
-        successMetric.trim() ||
-        'Publish measurable access/belonging outcomes and leadership decision rationale.',
+      successMetric: 'Public leadership response and outcome tracking.',
       endorsements: 1,
       leadershipResponse: null,
     };
@@ -114,95 +106,108 @@ export function SubmissionSection({
     setTitle('');
     setBarrierObserved('');
     setProposedChange('');
-    setSuccessMetric('');
     setAuthorName('');
     setCopiedNotice(false);
   };
 
   const mailtoHref = `mailto:?subject=${encodeURIComponent(
-    `[Present ≠ Included] ${title.trim() || 'Institutional Accountability Proposal'}`
+    `[Present ≠ Included] ${title.trim() || 'Institutional Proposal'}`
   )}&body=${encodeURIComponent(formalLetter)}`;
 
+  const nextSteps = [
+    {
+      num: '1',
+      title: 'IT GETS A CASE ID.',
+      desc: 'Logged directly in the public accountability tracker.',
+    },
+    {
+      num: '2',
+      title: 'LEADERS ANSWER.',
+      desc: 'Every decision calls for a written institutional response.',
+    },
+    {
+      num: '3',
+      title: 'YOU FOLLOW IT.',
+      desc: 'Track it from submitted to implemented or declined.',
+    },
+  ];
+
   return (
-    <section
-      id="submit-proposal"
-      className="section-band"
-      aria-labelledby="submit-heading"
-    >
-      <div className="container">
-        <div className="section-header-row">
-          <div>
-            <span className="mono-label">03 / Find Your Voice</span>
-          </div>
-          <div>
-            <h2 id="submit-heading" className="section-title">
-              Draft &amp; submit a proposal to institutional leadership.
-            </h2>
-            <p className="section-lead">
-              Translate lived experience into a structured policy proposal. Submissions enter the
-              public accountability ledger below so leadership responses remain visible to everyone.
-            </p>
-          </div>
+    <>
+      {/* Band 1: Vermilion Hero */}
+      <section className="idea-hero-band" aria-labelledby="submit-hero-title">
+        <div className="container">
+          <h1 id="submit-hero-title" className="idea-hero-title">
+            SHARE
+            <br />
+            YOUR IDEA.
+          </h1>
+          <p className="idea-hero-sub">
+            Every idea receives a Case ID, enters the public accountability tracker, and calls for a
+            written institutional response.
+          </p>
         </div>
+      </section>
 
-        {submittedRecord ? (
-          <div
-            className="thank-you-panel"
-            role="status"
-            aria-live="polite"
-            data-testid="thank-you-view"
-          >
-            <span className="mono-label" style={{ color: '#FFAA00' }}>
-              Submission Recorded · Public Accountability Ledger
-            </span>
-            <h3 className="thank-you-title">Thank you for submitting.</h3>
-            <p style={{ maxWidth: '42rem', fontSize: '1.08rem', color: '#E6E4DD' }}>
-              Your proposal—<strong>“{submittedRecord.title}”</strong>—has been logged in the
-              public tracking system under <strong>Submitted</strong> status. Democratic
-              accountability requires that leadership publicly acknowledge, review, and explain its
-              decision.
-            </p>
+      {/* Band 2: Off-White Form & Live Leadership Letter Preview */}
+      <section className="idea-paper-band" aria-label="Proposal submission form">
+        <div className="container">
+          {submittedRecord ? (
+            <div
+              className="thank-you-panel"
+              role="status"
+              aria-live="polite"
+              data-testid="thank-you-view"
+            >
+              <span className="mono-label" style={{ color: '#FFAA00' }}>
+                Logged · Public Accountability Tracker
+              </span>
+              <h2 className="thank-you-title">Thank you for submitting.</h2>
+              <p style={{ maxWidth: '38rem', fontSize: '1.08rem', color: '#EFEFE9' }}>
+                <strong>“{submittedRecord.title}”</strong> is now live with a Case ID and calls for
+                a written response from <strong>{submittedRecord.targetOffice}</strong>.
+              </p>
 
-            <div className="thank-you-meta mono-label">
-              <span>Case ID: {submittedRecord.id}</span>
-              <span>Pillar: {submittedRecord.pillar.toUpperCase()}</span>
-              <span>Office: {submittedRecord.targetOffice}</span>
-              <span>Date: {submittedRecord.submittedAt}</span>
+              <div className="thank-you-meta mono-label">
+                <span>Case ID: {submittedRecord.id}</span>
+                <span>Pillar: {submittedRecord.pillar.toUpperCase()}</span>
+                <span>Date: {submittedRecord.submittedAt}</span>
+              </div>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.85rem' }}>
+                <button
+                  type="button"
+                  className="btn btn-vermilion"
+                  onClick={() => onInspectSubmitted(submittedRecord.id)}
+                >
+                  View in Public Tracker →
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-outline-light"
+                  onClick={handleCopyLetter}
+                >
+                  {copiedNotice ? 'Letter Copied' : 'Copy Letter'}
+                </button>
+                <a href={mailtoHref} className="btn btn-outline-light">
+                  Send via Email
+                </a>
+                <button
+                  type="button"
+                  className="btn btn-outline-light"
+                  onClick={handleResetToNewDraft}
+                >
+                  Submit Another
+                </button>
+              </div>
             </div>
-
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.85rem' }}>
-              <button
-                type="button"
-                className="btn btn-vermilion"
-                onClick={() => onInspectSubmitted(submittedRecord.id)}
-              >
-                View in Public Tracker →
-              </button>
-              <button
-                type="button"
-                className="btn btn-outline-light"
-                onClick={handleCopyLetter}
-              >
-                {copiedNotice ? 'Letter Copied' : 'Copy Formal Letter'}
-              </button>
-              <a href={mailtoHref} className="btn btn-outline-light">
-                Open in Email Client
-              </a>
-              <button
-                type="button"
-                className="btn btn-outline-light"
-                onClick={handleResetToNewDraft}
-              >
-                Submit Another Proposal
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="submission-grid">
-            <form className="form-panel" onSubmit={handleSubmit} noValidate>
-              <div className="field-group">
-                <span className="field-label">Quick-Start Policy Templates (Optional)</span>
-                <div className="tab-strip">
+          ) : (
+            <div className="idea-split-grid">
+              <div>
+                <div className="idea-templates-bar">
+                  <span className="mono-label" style={{ color: 'var(--text-muted)' }}>
+                    Starter prompts:
+                  </span>
                   {PROPOSAL_TEMPLATES.map((tpl) => (
                     <button
                       key={tpl.id}
@@ -210,208 +215,234 @@ export function SubmissionSection({
                       className="tab-pill"
                       onClick={() => applyTemplate(tpl.id)}
                     >
-                      {tpl.label}
+                      {tpl.pillar.toUpperCase()} example
                     </button>
                   ))}
                 </div>
-              </div>
 
-              <div className="field-group">
-                <span className="field-label">1. Framework Pillar</span>
-                <div className="radio-row" role="radiogroup" aria-label="Framework pillar">
-                  {(['listen', 'measure', 'dismantle'] as Pillar[]).map((p) => (
-                    <button
-                      key={p}
-                      type="button"
-                      role="radio"
-                      aria-checked={selectedPillar === p}
-                      className={`choice-chip ${selectedPillar === p ? 'is-selected' : ''}`}
-                      onClick={() => onPillarChange(p)}
+                <form className="idea-form-table" onSubmit={handleSubmit} noValidate>
+                  {/* 1. Pillar */}
+                  <div className="idea-form-row">
+                    <div className="idea-row-meta">
+                      <span className="idea-row-label">WHERE DOES IT BELONG?</span>
+                    </div>
+                    <div
+                      className="idea-underline-choices"
+                      role="radiogroup"
+                      aria-label="Framework pillar"
                     >
-                      {p.toUpperCase()}
+                      {(['listen', 'measure', 'dismantle'] as Pillar[]).map((p) => (
+                        <button
+                          key={p}
+                          type="button"
+                          role="radio"
+                          aria-checked={selectedPillar === p}
+                          className={`idea-choice-btn ${selectedPillar === p ? 'is-active' : ''}`}
+                          onClick={() => onPillarChange(p)}
+                        >
+                          {p}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* 2. Target Institutional Office */}
+                  <div className="idea-form-row">
+                    <div className="idea-row-meta">
+                      <label className="idea-row-label" htmlFor="target-office">
+                        TARGET OFFICE
+                      </label>
+                      <span className="idea-row-hint">Who should answer.</span>
+                    </div>
+                    <select
+                      id="target-office"
+                      className="idea-underline-select"
+                      value={targetOffice}
+                      onChange={(e) => setTargetOffice(e.target.value)}
+                    >
+                      {TARGET_OFFICES.map((office) => (
+                        <option key={office} value={office}>
+                          {office}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* 3. Proposal Headline */}
+                  <div className="idea-form-row">
+                    <div className="idea-row-meta">
+                      <label className="idea-row-label" htmlFor="proposal-title">
+                        PROPOSAL HEADLINE
+                      </label>
+                      <span className="idea-row-hint">One clear sentence.</span>
+                    </div>
+                    <input
+                      id="proposal-title"
+                      type="text"
+                      className="idea-underline-field"
+                      placeholder="e.g., Pay undergraduate research assistants"
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  {/* 4. Barrier */}
+                  <div className="idea-form-row">
+                    <div className="idea-row-meta">
+                      <label className="idea-row-label" htmlFor="barrier-observed">
+                        WHAT IS IN YOUR WAY?
+                      </label>
+                      <span className="idea-row-hint">
+                        A rule, a room, a cost. Say it plainly.
+                      </span>
+                    </div>
+                    <textarea
+                      id="barrier-observed"
+                      rows={2}
+                      className="idea-underline-field"
+                      placeholder="Tell us about the barrier."
+                      value={barrierObserved}
+                      onChange={(e) => setBarrierObserved(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  {/* 5. Proposed Fix */}
+                  <div className="idea-form-row">
+                    <div className="idea-row-meta">
+                      <label className="idea-row-label" htmlFor="proposed-change">
+                        WHAT WOULD FIX IT?
+                      </label>
+                      <span className="idea-row-hint">A concrete policy or practice change.</span>
+                    </div>
+                    <textarea
+                      id="proposed-change"
+                      rows={2}
+                      className="idea-underline-field"
+                      placeholder="Describe one thing that would help."
+                      value={proposedChange}
+                      onChange={(e) => setProposedChange(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  {/* 6. Attribution & Safety Mode */}
+                  <div className="idea-form-row">
+                    <div className="idea-row-meta">
+                      <span className="idea-row-label">ATTRIBUTION &amp; SAFETY</span>
+                      <span className="idea-row-hint">Protect your identity if needed.</span>
+                    </div>
+                    <div>
+                      <div
+                        className="idea-underline-choices"
+                        role="radiogroup"
+                        aria-label="Attribution and safety mode"
+                      >
+                        <button
+                          type="button"
+                          role="radio"
+                          aria-checked={attributionMode === 'confidential'}
+                          className={`idea-choice-btn ${attributionMode === 'confidential' ? 'is-active' : ''}`}
+                          onClick={() => setAttributionMode('confidential')}
+                        >
+                          CONFIDENTIAL (SAFE MODE)
+                        </button>
+                        <button
+                          type="button"
+                          role="radio"
+                          aria-checked={attributionMode === 'named'}
+                          className={`idea-choice-btn ${attributionMode === 'named' ? 'is-active' : ''}`}
+                          onClick={() => setAttributionMode('named')}
+                        >
+                          WITH MY NAME
+                        </button>
+                      </div>
+
+                      {attributionMode === 'confidential' ? (
+                        <p className="idea-safety-note">
+                          Confidential mode omits your name from the public tracker to protect
+                          against retaliation.
+                        </p>
+                      ) : (
+                        <div style={{ marginTop: '0.85rem' }}>
+                          <label htmlFor="author-name" className="sr-only">
+                            Your name, role, or coalition
+                          </label>
+                          <input
+                            id="author-name"
+                            type="text"
+                            className="idea-underline-field"
+                            placeholder="Your name, role, or coalition"
+                            value={authorName}
+                            onChange={(e) => setAuthorName(e.target.value)}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {errorMsg && (
+                    <p
+                      role="alert"
+                      style={{
+                        color: 'var(--bg-vermilion)',
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: '0.78rem',
+                        marginTop: '1rem',
+                      }}
+                    >
+                      {errorMsg}
+                    </p>
+                  )}
+
+                  <div className="idea-submit-wrap">
+                    <button type="submit" className="idea-submit-link-btn">
+                      SEND YOUR IDEA <span aria-hidden="true">→</span>
                     </button>
-                  ))}
-                </div>
+                  </div>
+                </form>
               </div>
 
-              <div className="field-group">
-                <label className="field-label" htmlFor="target-office">
-                  2. Target Institutional Office
-                </label>
-                <select
-                  id="target-office"
-                  className="field-control"
-                  value={targetOffice}
-                  onChange={(e) => setTargetOffice(e.target.value)}
-                >
-                  {TARGET_OFFICES.map((office) => (
-                    <option key={office} value={office}>
-                      {office}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="field-group">
-                <label className="field-label" htmlFor="proposal-title">
-                  3. Proposal Headline
-                </label>
-                <input
-                  id="proposal-title"
-                  type="text"
-                  className="field-control"
-                  placeholder="e.g., Guarantee paid stipends for all campus-hosted research roles"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="field-group">
-                <label className="field-label" htmlFor="barrier-observed">
-                  4. Observed Barrier or Exclusion
-                </label>
-                <textarea
-                  id="barrier-observed"
-                  rows={3}
-                  className="field-control"
-                  placeholder="Describe who is currently excluded, unheard, or facing financial/structural barriers..."
-                  value={barrierObserved}
-                  onChange={(e) => setBarrierObserved(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="field-group">
-                <label className="field-label" htmlFor="proposed-change">
-                  5. Concrete Policy or Practice Change
-                </label>
-                <textarea
-                  id="proposed-change"
-                  rows={3}
-                  className="field-control"
-                  placeholder="What specific decision, rule revision, or resource shift should leadership enact?"
-                  value={proposedChange}
-                  onChange={(e) => setProposedChange(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="field-group">
-                <label className="field-label" htmlFor="success-metric">
-                  6. How Success Should Be Measured (Optional)
-                </label>
-                <input
-                  id="success-metric"
-                  type="text"
-                  className="field-control"
-                  placeholder="e.g., Annual disaggregated access report + student belonging survey"
-                  value={successMetric}
-                  onChange={(e) => setSuccessMetric(e.target.value)}
-                />
-              </div>
-
-              <div className="field-group">
-                <span className="field-label">7. Attribution &amp; Safety Mode</span>
-                <div className="radio-row" role="radiogroup" aria-label="Attribution mode">
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={attributionMode === 'named'}
-                    className={`choice-chip ${attributionMode === 'named' ? 'is-selected' : ''}`}
-                    onClick={() => setAttributionMode('named')}
-                  >
-                    Publicly Named
-                  </button>
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={attributionMode === 'confidential'}
-                    className={`choice-chip ${attributionMode === 'confidential' ? 'is-selected' : ''}`}
-                    onClick={() => setAttributionMode('confidential')}
-                  >
-                    Confidential Channel
+              {/* Right Column: Live Leadership Letter Preview */}
+              <aside className="idea-letter-card" aria-label="Live leadership letter preview">
+                <div className="idea-letter-card-head">
+                  <span className="mono-label">Live Leadership Letter Preview</span>
+                  <button type="button" className="tab-pill" onClick={handleCopyLetter}>
+                    {copiedNotice ? 'Copied' : 'Copy'}
                   </button>
                 </div>
-              </div>
 
-              {attributionMode === 'named' ? (
-                <div className="field-group">
-                  <label className="field-label" htmlFor="author-name">
-                    Your Name, Role, or Coalition
-                  </label>
-                  <input
-                    id="author-name"
-                    type="text"
-                    className="field-control"
-                    placeholder="e.g., First-Gen Student Coalition or Maya R., '27"
-                    value={authorName}
-                    onChange={(e) => setAuthorName(e.target.value)}
-                  />
+                <pre className="idea-letter-pre">{formalLetter}</pre>
+
+                <div className="idea-letter-actions">
+                  <a href={mailtoHref} className="hero-link-bold">
+                    SEND VIA EMAIL <span aria-hidden="true">→</span>
+                  </a>
                 </div>
-              ) : (
-                <p
-                  className="citation-note"
-                  style={{
-                    padding: '0.8rem 0.95rem',
-                    backgroundColor: 'var(--accent-lavender)',
-                    color: 'var(--text-ink)',
-                    marginBottom: '1.25rem',
-                    border: '1px solid var(--border-ink)',
-                  }}
-                >
-                  Confidential mode omits your identity from the public tracker so students and
-                  staff can report exclusion without fear of retaliation.
-                </p>
-              )}
+              </aside>
+            </div>
+          )}
+        </div>
+      </section>
 
-              {errorMsg && (
-                <p
-                  role="alert"
-                  style={{
-                    color: 'var(--accent-vermilion)',
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '0.8rem',
-                    marginBottom: '1rem',
-                  }}
-                >
-                  {errorMsg}
-                </p>
-              )}
-
-              <button type="submit" className="btn btn-vermilion" style={{ width: '100%' }}>
-                Submit Proposal to Public Tracker →
-              </button>
-            </form>
-
-            <aside className="letter-preview" aria-label="Live formatted letter preview">
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                }}
-              >
-                <span className="mono-label">Live Leadership Letter Preview</span>
-                <button
-                  type="button"
-                  className="tab-pill"
-                  onClick={handleCopyLetter}
-                >
-                  {copiedNotice ? 'Copied' : 'Copy Text'}
-                </button>
+      {/* Band 3: Acid Lime — What Happens Next */}
+      <section className="pillar-band-lime" aria-labelledby="what-happens-next-title">
+        <div className="container">
+          <h2 id="what-happens-next-title" className="pillar-section-heading">
+            WHAT HAPPENS NEXT
+          </h2>
+          <div className="pillar-table-list">
+            {nextSteps.map((step) => (
+              <div key={step.num} className="pillar-numbered-row">
+                <span className="pillar-row-num tabular">{step.num}</span>
+                <h3 className="pillar-row-heading">{step.title}</h3>
+                <p className="pillar-row-desc">{step.desc}</p>
               </div>
-              <pre className="letter-body">{formalLetter}</pre>
-              <div style={{ marginTop: '1rem', display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
-                <a href={mailtoHref} className="btn btn-outline-ink">
-                  Send via Email Client
-                </a>
-              </div>
-            </aside>
+            ))}
           </div>
-        )}
-      </div>
-    </section>
+        </div>
+      </section>
+    </>
   );
 }

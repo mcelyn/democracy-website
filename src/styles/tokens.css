@@ -1,0 +1,46 @@
+:root {
+  /* Palette — Option A (Editorial Ink + Paper + Signal Accents) */
+  --bg-paper: #f2f2f0;
+  --bg-paper-alt: #e7e6e1;
+  --bg-white: #ffffff;
+  --bg-ink: #111111;
+  --bg-ink-soft: #1c1c1c;
+
+  --text-ink: #111111;
+  --text-paper: #f2f2f0;
+  --text-muted: #55524d;
+  --text-taupe: #706a63;
+
+  --border-rule: #d0cec7;
+  --border-ink: #111111;
+  --border-dark-rule: #2f2f2f;
+
+  --accent-vermilion: #ff3b0a;
+  --accent-vermilion-dark: #d92c00;
+  --accent-acid: #ddf02b;
+  --accent-lavender: #ddd8f0;
+  --accent-amber: #ffaa00;
+
+  /* Chart tokens — clean, distinct, WCAG-conscious */
+  --chart-excellent: #ff3b0a;
+  --chart-above: #ffaa00;
+  --chart-average: #d4d2cc;
+  --chart-below: #5e6372;
+  --chart-poor: #111111;
+
+  /* Typography */
+  --font-display: 'Syne', 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Layout & Spacing */
+  --container-max: 1200px;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --section-pad: clamp(3.5rem, 7vw, 6.5rem);
+  --radius-none: 0px;
+  --radius-sm: 2px;
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}

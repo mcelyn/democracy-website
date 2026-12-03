@@ -177,14 +177,79 @@ a {
 }
 
 /* =========================================================
-   HOMEPAGE — SCREENSHOT-FAITHFUL 5-BAND ARCHITECTURE
+   HOMEPAGE — SPLASH HERO + 5-BAND ARCHITECTURE
    ========================================================= */
+
+/* Splash Screen (#FF3300) */
+.home-splash-band {
+  background-color: #ff3300;
+  color: var(--text-ink);
+  min-height: calc(100svh - 4.5rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding-inline: var(--gutter);
+  padding-bottom: 3rem;
+  overflow: hidden;
+}
+
+.home-splash-logo-stage {
+  width: min(88vw, 760px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  will-change: transform, opacity;
+}
+
+.home-splash-logo-fade {
+  width: 100%;
+  animation: splashLogoFadeIn 900ms var(--ease-editorial) both;
+}
+
+.home-splash-logo-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.home-splash-scroll-hint {
+  position: absolute;
+  bottom: 1.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-ink);
+  text-decoration: none;
+}
+
+.home-splash-scroll-hint-inner {
+  display: inline-block;
+  border-bottom: 1.5px solid var(--text-ink);
+  padding-bottom: 0.2rem;
+  animation: splashLogoFadeIn 1100ms 250ms var(--ease-editorial) both;
+}
+
+@keyframes splashLogoFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
 
 /* Band 1: Vermilion Hero */
 .home-hero-band {
-  background-color: var(--bg-vermilion);
+  background-color: #ff3300;
   color: var(--text-ink);
-  padding-top: clamp(1.5rem, 3.5vw, 2.75rem);
+  padding-top: clamp(2rem, 4.5vw, 3.5rem);
   padding-bottom: 0;
   overflow: hidden;
 }
@@ -2147,6 +2212,12 @@ a {
     scroll-behavior: auto;
   }
 
+  .home-splash-logo-fade,
+  .home-splash-scroll-hint-inner {
+    animation: none;
+  }
+
+  .home-splash-logo-stage,
   .lime-pillar-word-3d,
   .stacked-seg {
     transition: none;

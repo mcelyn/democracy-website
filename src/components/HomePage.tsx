@@ -1,4 +1,5 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import logoImg from '../assets/present-included-logo.png';
 import { HERO_PILLARS } from '../data/researchStats';
 import { Pillar, ProposalRecord } from '../types/proposal';
 
@@ -106,19 +107,19 @@ function GlobeMicGraphic() {
         cy="74"
         rx="22"
         ry="46"
-        stroke="#FC3903"
+        stroke="#FF3300"
         strokeWidth="4.5"
       />
-      <line x1="242" y1="28" x2="242" y2="120" stroke="#FC3903" strokeWidth="4.5" />
-      <line x1="196" y1="74" x2="288" y2="74" stroke="#FC3903" strokeWidth="4.5" />
+      <line x1="242" y1="28" x2="242" y2="120" stroke="#FF3300" strokeWidth="4.5" />
+      <line x1="196" y1="74" x2="288" y2="74" stroke="#FF3300" strokeWidth="4.5" />
       <path
         d="M203 52C225 60 259 60 281 52"
-        stroke="#FC3903"
+        stroke="#FF3300"
         strokeWidth="4"
       />
       <path
         d="M203 96C225 88 259 88 281 96"
-        stroke="#FC3903"
+        stroke="#FF3300"
         strokeWidth="4"
       />
 
@@ -127,17 +128,17 @@ function GlobeMicGraphic() {
 
       {/* Upper Left Arm & Fist */}
       <path d="M52 214L198 144L214 176L68 246L52 214Z" fill="#151513" />
-      <rect x="148" y="160" width="6" height="44" transform="rotate(-25 148 160)" fill="#FC3903" />
-      <rect x="210" y="132" width="44" height="42" rx="12" fill="#151513" stroke="#FC3903" strokeWidth="3.5" />
-      <line x1="214" y1="146" x2="252" y2="146" stroke="#FC3903" strokeWidth="3" />
-      <line x1="214" y1="158" x2="252" y2="158" stroke="#FC3903" strokeWidth="3" />
+      <rect x="148" y="160" width="6" height="44" transform="rotate(-25 148 160)" fill="#FF3300" />
+      <rect x="210" y="132" width="44" height="42" rx="12" fill="#151513" stroke="#FF3300" strokeWidth="3.5" />
+      <line x1="214" y1="146" x2="252" y2="146" stroke="#FF3300" strokeWidth="3" />
+      <line x1="214" y1="158" x2="252" y2="158" stroke="#FF3300" strokeWidth="3" />
 
       {/* Lower Right Arm & Fist */}
       <path d="M266 178L416 244L402 265L252 208L266 178Z" fill="#151513" />
-      <rect x="292" y="186" width="6" height="44" transform="rotate(24 292 186)" fill="#FC3903" />
-      <rect x="214" y="178" width="46" height="42" rx="12" fill="#151513" stroke="#FC3903" strokeWidth="3.5" />
-      <line x1="218" y1="192" x2="256" y2="192" stroke="#FC3903" strokeWidth="3" />
-      <line x1="218" y1="204" x2="256" y2="204" stroke="#FC3903" strokeWidth="3" />
+      <rect x="292" y="186" width="6" height="44" transform="rotate(24 292 186)" fill="#FF3300" />
+      <rect x="214" y="178" width="46" height="42" rx="12" fill="#151513" stroke="#FF3300" strokeWidth="3.5" />
+      <line x1="218" y1="192" x2="256" y2="192" stroke="#FF3300" strokeWidth="3" />
+      <line x1="218" y1="204" x2="256" y2="204" stroke="#FF3300" strokeWidth="3" />
     </svg>
   );
 }
@@ -149,6 +150,33 @@ export function HomePage({ proposals, onNavigate }: HomePageProps) {
     dismantle: 0,
   });
   const [expandedPillar, setExpandedPillar] = useState<Pillar | null>(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const splashRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    let rafId = 0;
+
+    const updateProgress = () => {
+      rafId = 0;
+      const splashHeight = splashRef.current?.offsetHeight || window.innerHeight || 720;
+      const maxDistance = Math.max(260, splashHeight * 0.72);
+      const next = Math.min(1, Math.max(0, window.scrollY / maxDistance));
+      setScrollProgress(next);
+    };
+
+    const handleScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateProgress);
+      }
+    };
+
+    updateProgress();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   const handlePillarClick = (pillar: Pillar) => {
     setSpinCounts((prev) => ({ ...prev, [pillar]: prev[pillar] + 1 }));
@@ -159,10 +187,59 @@ export function HomePage({ proposals, onNavigate }: HomePageProps) {
   const underReviewCount = proposals.filter((p) => p.status === 'under_review').length;
   const implementedCount = proposals.filter((p) => p.status === 'implemented').length;
 
+  const splashStageStyle: CSSProperties = {
+    transform: `translate3d(0, ${(-scrollProgress * 160).toFixed(1)}px, 0) scale(${(
+      1 -
+      scrollProgress * 0.14
+    ).toFixed(3)})`,
+    opacity: Number((1 - scrollProgress * 0.88).toFixed(3)),
+  };
+
   return (
     <>
+      {/* Splash Screen (#FF3300) */}
+      <section
+        ref={splashRef}
+        className="home-splash-band"
+        aria-label="Present is not equal to Included welcome splash"
+      >
+        <div
+          className="home-splash-logo-stage"
+          style={splashStageStyle}
+          data-testid="splash-logo-stage"
+        >
+          <div className="home-splash-logo-fade">
+            <img
+              src={logoImg}
+              alt="Present ≠ Included"
+              className="home-splash-logo-img"
+            />
+          </div>
+        </div>
+
+        <a
+          href="#find-your-voice"
+          className="home-splash-scroll-hint"
+          style={{
+            opacity: Math.max(0, Number((1 - scrollProgress * 2.8).toFixed(3))),
+            pointerEvents: scrollProgress > 0.3 ? 'none' : 'auto',
+          }}
+          onClick={(e) => {
+            e.preventDefault();
+            const target = document.getElementById('find-your-voice');
+            if (target) target.scrollIntoView({ behavior: 'smooth' });
+          }}
+        >
+          <span className="home-splash-scroll-hint-inner">Scroll ↓</span>
+        </a>
+      </section>
+
       {/* Band 1: Vermilion Hero */}
-      <section className="home-hero-band" aria-labelledby="home-hero-heading">
+      <section
+        id="find-your-voice"
+        className="home-hero-band"
+        aria-labelledby="home-hero-heading"
+      >
         <div className="container">
           <h1 id="home-hero-heading" className="home-hero-headline">
             FIND YOUR

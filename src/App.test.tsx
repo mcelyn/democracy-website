@@ -10,9 +10,12 @@ describe('Present ≠ Included Multi-Page Application', () => {
     window.scrollTo = () => {};
   });
 
-  it('renders the screenshot-faithful homepage with interactive 3D spinning pillars', async () => {
+  it('renders the #FF3300 splash logo and screenshot-faithful homepage with interactive 3D spinning pillars', async () => {
     const user = userEvent.setup();
     render(<App />);
+
+    const splashStage = screen.getByTestId('splash-logo-stage');
+    expect(within(splashStage).getByAltText('Present ≠ Included')).toBeInTheDocument();
 
     expect(
       screen.getByRole('heading', { name: /FIND YOUR VOICE\./i })

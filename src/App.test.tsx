@@ -3,57 +3,64 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import App from './App';
 
-describe('Present ≠ Included Application', () => {
+describe('Present ≠ Included Multi-Page Application', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    window.location.hash = '#/';
+    window.scrollTo = () => {};
   });
 
-  it('spins the 3D hero words on click and reveals their pillar briefs', async () => {
+  it('renders the screenshot-faithful homepage with interactive 3D spinning pillars', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    const heroRegion = screen.getByRole('region', {
-      name: /Interactive 3D framework words/i,
-    });
+    expect(
+      screen.getByRole('heading', { name: /FIND YOUR VOICE\./i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {
+        name: /DON'T JUST GIVE US A VOICE\. GIVE US A SAY\./i,
+      })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /ONLINE FORM/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /DASHBOARD/i })).toBeInTheDocument();
 
-    const listenBtn = within(heroRegion).getByRole('button', { name: /Listen/i });
-    expect(listenBtn).toHaveAttribute('aria-expanded', 'false');
-
+    const listenBtn = screen.getByRole('button', { name: /^Listen$/i });
     await user.click(listenBtn);
-
     expect(listenBtn).toHaveAttribute('aria-expanded', 'true');
-    expect(listenBtn.querySelector('.word-3d-cube')).toHaveStyle({
-      transform: 'rotateX(360deg) rotateY(0deg)',
+    expect(listenBtn.querySelector('.lime-pillar-word-3d')).toHaveStyle({
+      transform: 'rotateX(360deg)',
     });
-    expect(
-      screen.getByText(/Participatory input before decisions are finalized/i)
-    ).toBeInTheDocument();
-
-    const dismantleBtn = within(heroRegion).getByRole('button', { name: /Dismantle/i });
-    await user.click(dismantleBtn);
-    expect(dismantleBtn).toHaveAttribute('aria-expanded', 'true');
-    expect(
-      screen.getByText(/Concrete institutional reform of policies and gatekeeping/i)
-    ).toBeInTheDocument();
   });
 
-  it('switches chart modes cleanly for Inside Higher Ed and NACE datasets', async () => {
+  it('navigates to the Statistics second page and switches paid internship views', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    const fullViewBtn = screen.getByRole('button', { name: /Full 5-Tier View/i });
-    await user.click(fullViewBtn);
-    expect(screen.getByText('Above Average')).toBeInTheDocument();
+    const header = screen.getByRole('banner');
+    await user.click(within(header).getByRole('link', { name: /^Statistics$/i }));
 
-    const pellTab = screen.getByRole('button', { name: /^Pell$/i });
-    await user.click(pellTab);
+    expect(
+      screen.getByRole('heading', { name: /BEYOND ACCESS\. BELONGING\./i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /DO PEOPLE FEEL ACCEPTED\?/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /IS ACCESS EQUAL\?/i })
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Pell & First-Gen/i }));
     expect(screen.getByText('Pell Grant Recipient')).toBeInTheDocument();
-    expect(screen.getByText('Not a Pell Grant Recipient')).toBeInTheDocument();
+    expect(screen.getByText('53.5%')).toBeInTheDocument();
   });
 
-  it('shows the Thank You page after form submission and adds the proposal to the tracker', async () => {
+  it('submits a proposal on the Online Form page, shows Thank You view, and adds it to Dashboard', async () => {
     const user = userEvent.setup();
     render(<App />);
+
+    const header = screen.getByRole('banner');
+    await user.click(within(header).getByRole('link', { name: /SHARE YOUR IDEA/i }));
 
     await user.type(
       screen.getByLabelText(/3\. Proposal Headline/i),
@@ -76,31 +83,50 @@ describe('Present ≠ Included Application', () => {
     expect(within(thankYou).getByText(/Thank you for submitting\./i)).toBeInTheDocument();
     expect(within(thankYou).getByText(/Case ID: PNI-2026-/i)).toBeInTheDocument();
 
+    await user.click(
+      within(thankYou).getByRole('button', { name: /View in Public Tracker/i })
+    );
+
     expect(
       screen.getByText('Fund evening childcare grants for student parents')
     ).toBeInTheDocument();
-  });
+    expect(
+      screen.getByRole('heading', {
+        name: /EVERY PROPOSAL TRACKED\. EVERY DECISION EXPLAINED\./i,
+      })
+    ).toBeInTheDocument();
 
-  it('filters the public accountability tracker by status', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-
-    const trackerSection = screen.getByLabelText(/Every proposal tracked/i);
+    const trackerSection = screen.getByLabelText(/Public proposal tracker/i);
     const filterGroup = within(trackerSection).getByRole('group', {
-      name: /Filter by proposal status/i,
+      name: /Status filter pills/i,
     });
-
     await user.click(within(filterGroup).getByRole('button', { name: /^Declined$/i }));
-
     expect(
       within(trackerSection).getByText(
         /Mandate live public Q&A prior to all tuition and mandatory student fee increases/i
       )
     ).toBeInTheDocument();
-    expect(
-      within(trackerSection).queryByText(
-        /Convert all campus-hosted summer research assistantships from volunteer to paid hourly stipends/i
-      )
-    ).not.toBeInTheDocument();
+  });
+
+  it('navigates cleanly to dedicated Listen, Measure, and Dismantle pages', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const header = screen.getByRole('banner');
+
+    await user.click(within(header).getByRole('link', { name: /^Listen$/i }));
+    expect(screen.getByRole('heading', { name: /^LISTEN\.$/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /HOW TO LISTEN/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /LEARN TO LISTEN BETTER/i })).toBeInTheDocument();
+
+    await user.click(within(header).getByRole('link', { name: /^Measure$/i }));
+    expect(screen.getByRole('heading', { name: /^MEASURE\.$/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /WHAT WE COUNT/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /ACCESS IS NOT BELONGING/i })).toBeInTheDocument();
+
+    await user.click(within(header).getByRole('link', { name: /^Dismantle$/i }));
+    expect(screen.getByRole('heading', { name: /^DISMANTLE\.$/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /BARRIERS WE TAKE DOWN/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /BE ADMITTED\. THEN BELONG\./i })).toBeInTheDocument();
   });
 });

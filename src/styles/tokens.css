@@ -1,45 +1,44 @@
 :root {
-  /* Palette — Option A (Editorial Ink + Paper + Signal Accents) */
-  --bg-paper: #f2f2f0;
-  --bg-paper-alt: #e7e6e1;
+  /* Palette aligned with Present ≠ Included visual layout */
+  --bg-vermilion: #fc3903;
+  --bg-vermilion-hover: #df2f00;
+  --bg-paper: #efefe9;
+  --bg-paper-alt: #e4e3dc;
   --bg-white: #ffffff;
-  --bg-ink: #111111;
-  --bg-ink-soft: #1c1c1c;
+  --bg-lime: #c8eb00;
+  --bg-ink: #151513;
+  --bg-ink-soft: #1e1e1b;
 
-  --text-ink: #111111;
-  --text-paper: #f2f2f0;
-  --text-muted: #55524d;
-  --text-taupe: #706a63;
+  --text-ink: #151513;
+  --text-paper: #efefe9;
+  --text-muted: #52504a;
 
-  --border-rule: #d0cec7;
-  --border-ink: #111111;
-  --border-dark-rule: #2f2f2f;
+  --border-rule: #d0cec5;
+  --border-ink: #151513;
+  --border-dark-rule: #383833;
 
-  --accent-vermilion: #ff3b0a;
-  --accent-vermilion-dark: #d92c00;
-  --accent-acid: #ddf02b;
+  --accent-vermilion: #fc3903;
+  --accent-acid: #c8eb00;
   --accent-lavender: #ddd8f0;
   --accent-amber: #ffaa00;
 
-  /* Chart tokens — clean, distinct, WCAG-conscious */
-  --chart-excellent: #ff3b0a;
+  /* Chart tokens */
+  --chart-excellent: #fc3903;
   --chart-above: #ffaa00;
   --chart-average: #d4d2cc;
   --chart-below: #5e6372;
-  --chart-poor: #111111;
+  --chart-poor: #151513;
 
   /* Typography */
-  --font-display: 'Syne', 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
-  /* Layout & Spacing */
-  --container-max: 1200px;
-  --gutter: clamp(1.25rem, 4vw, 3rem);
-  --section-pad: clamp(3.5rem, 7vw, 6.5rem);
-  --radius-none: 0px;
-  --radius-sm: 2px;
+  /* Layout */
+  --container-max: 1220px;
+  --gutter: clamp(1.25rem, 4vw, 3.25rem);
+  --section-pad: clamp(3.5rem, 7vw, 6rem);
 
   /* Motion */
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);

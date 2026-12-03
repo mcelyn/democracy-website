@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AppRoute } from './HomePage';
 import { Pillar, ProposalRecord, ProposalStatus } from '../types/proposal';
 
 interface PublicTrackerProps {
@@ -6,11 +7,12 @@ interface PublicTrackerProps {
   highlightedId: string | null;
   endorsedIds: string[];
   onEndorse: (id: string) => void;
+  onNavigate: (route: AppRoute) => void;
 }
 
 const STATUS_LABELS: Record<ProposalStatus, string> = {
   submitted: 'Submitted',
-  under_review: 'Under Review',
+  under_review: 'Under review',
   implemented: 'Implemented',
   declined: 'Declined',
 };
@@ -20,13 +22,13 @@ export function PublicTracker({
   highlightedId,
   endorsedIds,
   onEndorse,
+  onNavigate,
 }: PublicTrackerProps) {
   const [statusFilter, setStatusFilter] = useState<ProposalStatus | 'all'>('all');
   const [pillarFilter, setPillarFilter] = useState<Pillar | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
   const counts = {
-    total: proposals.length,
     submitted: proposals.filter((p) => p.status === 'submitted').length,
     under_review: proposals.filter((p) => p.status === 'under_review').length,
     implemented: proposals.filter((p) => p.status === 'implemented').length,
@@ -45,225 +47,213 @@ export function PublicTracker({
   });
 
   return (
-    <section
-      id="public-tracker"
-      className="section-band section-band--alt"
-      aria-labelledby="tracker-heading"
-    >
-      <div className="container">
-        <div className="section-header-row">
-          <div>
-            <span className="mono-label">04 / Public Accountability Tracker</span>
-          </div>
-          <div>
-            <h2 id="tracker-heading" className="section-title">
-              Every proposal tracked. Every institutional decision explained.
-            </h2>
-            <p className="section-lead">
-              Closing the democratic gap means making leadership accountability visible: see what
-              has been submitted, what is under review, and why proposals were implemented or
-              declined.
-            </p>
-          </div>
+    <>
+      {/* Band 1: Vermilion Hero */}
+      <section className="tracker-hero-band" aria-labelledby="tracker-hero-title">
+        <div className="container">
+          <h1 id="tracker-hero-title" className="tracker-hero-title">
+            EVERY PROPOSAL
+            <br />
+            TRACKED. EVERY
+            <br />
+            DECISION
+            <br />
+            EXPLAINED.
+          </h1>
         </div>
+      </section>
 
-        <div className="tracker-stats-bar">
-          <div className="tracker-stat-cell">
-            <span className="mono-label">Total Logged</span>
-            <div className="kpi-number tabular" style={{ fontSize: '2rem', marginTop: '0.35rem' }}>
-              {counts.total}
-            </div>
-          </div>
-          <div className="tracker-stat-cell">
-            <span className="mono-label">Submitted</span>
-            <div className="kpi-number tabular" style={{ fontSize: '2rem', marginTop: '0.35rem' }}>
-              {counts.submitted}
-            </div>
-          </div>
-          <div className="tracker-stat-cell">
-            <span className="mono-label">Under Review</span>
-            <div className="kpi-number tabular" style={{ fontSize: '2rem', marginTop: '0.35rem' }}>
-              {counts.under_review}
-            </div>
-          </div>
-          <div className="tracker-stat-cell">
-            <span className="mono-label">Implemented</span>
-            <div className="kpi-number tabular" style={{ fontSize: '2rem', marginTop: '0.35rem' }}>
-              {counts.implemented}
-            </div>
-          </div>
-          <div className="tracker-stat-cell">
-            <span className="mono-label">Declined w/ Rationale</span>
-            <div
-              className="kpi-number kpi-number--vermilion tabular"
-              style={{ fontSize: '2rem', marginTop: '0.35rem' }}
+      {/* Band 2: Off-White Ledger */}
+      <section className="tracker-paper-band" aria-label="Public proposal tracker">
+        <div className="container">
+          <div className="tracker-kpi-4" role="group" aria-label="Filter by proposal status">
+            <button
+              type="button"
+              className={`tracker-kpi-btn ${statusFilter === 'submitted' ? 'is-active' : ''}`}
+              onClick={() =>
+                setStatusFilter((prev) => (prev === 'submitted' ? 'all' : 'submitted'))
+              }
             >
-              {counts.declined}
-            </div>
-          </div>
-        </div>
+              <span className="stats-kpi-big tabular">{counts.submitted}</span>
+              <span className="stats-kpi-caption">Submitted</span>
+            </button>
 
-        <div className="tracker-controls">
-          <div className="tab-strip" role="group" aria-label="Filter by proposal status">
-            {(['all', 'submitted', 'under_review', 'implemented', 'declined'] as const).map(
-              (status) => (
-                <button
-                  key={status}
-                  type="button"
-                  className={`tab-pill ${statusFilter === status ? 'is-active' : ''}`}
-                  onClick={() => setStatusFilter(status)}
-                >
-                  {status === 'all' ? 'All Statuses' : STATUS_LABELS[status]}
-                </button>
-              )
-            )}
-          </div>
-
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem', alignItems: 'center' }}>
-            <select
-              aria-label="Filter by framework pillar"
-              className="field-control"
-              style={{ width: 'auto', padding: '0.45rem 0.75rem', fontSize: '0.82rem' }}
-              value={pillarFilter}
-              onChange={(e) => setPillarFilter(e.target.value as Pillar | 'all')}
+            <button
+              type="button"
+              className={`tracker-kpi-btn ${statusFilter === 'under_review' ? 'is-active' : ''}`}
+              onClick={() =>
+                setStatusFilter((prev) => (prev === 'under_review' ? 'all' : 'under_review'))
+              }
             >
-              <option value="all">All Pillars</option>
-              <option value="listen">Listen</option>
-              <option value="measure">Measure</option>
-              <option value="dismantle">Dismantle</option>
-            </select>
+              <span className="stats-kpi-big tabular">{counts.under_review}</span>
+              <span className="stats-kpi-caption">Under review</span>
+            </button>
 
-            <input
-              type="search"
-              aria-label="Search proposals"
-              placeholder="Search proposals or offices..."
-              className="field-control"
-              style={{ width: '240px', padding: '0.45rem 0.75rem', fontSize: '0.85rem' }}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
+            <button
+              type="button"
+              className={`tracker-kpi-btn ${statusFilter === 'implemented' ? 'is-active' : ''}`}
+              onClick={() =>
+                setStatusFilter((prev) => (prev === 'implemented' ? 'all' : 'implemented'))
+              }
+            >
+              <span className="stats-kpi-big tabular">{counts.implemented}</span>
+              <span className="stats-kpi-caption">Implemented</span>
+            </button>
+
+            <button
+              type="button"
+              className={`tracker-kpi-btn ${statusFilter === 'declined' ? 'is-active' : ''}`}
+              onClick={() =>
+                setStatusFilter((prev) => (prev === 'declined' ? 'all' : 'declined'))
+              }
+            >
+              <span className="stats-kpi-big stats-kpi-big--vermilion tabular">
+                {counts.declined}
+              </span>
+              <span className="stats-kpi-caption">Declined with a reason</span>
+            </button>
           </div>
-        </div>
 
-        <div className="tracker-list">
-          {filtered.length === 0 ? (
-            <div className="dossier-card">
-              <p className="mono-label">No proposals match your current filters.</p>
+          <div className="tracker-filter-bar">
+            <div className="tab-strip" role="group" aria-label="Status filter pills">
+              {(['all', 'submitted', 'under_review', 'implemented', 'declined'] as const).map(
+                (status) => (
+                  <button
+                    key={status}
+                    type="button"
+                    className={`tab-pill ${statusFilter === status ? 'is-active' : ''}`}
+                    onClick={() => setStatusFilter(status)}
+                  >
+                    {status === 'all' ? 'All' : STATUS_LABELS[status]}
+                  </button>
+                )
+              )}
             </div>
-          ) : (
-            filtered.map((item) => {
-              const hasEndorsed = endorsedIds.includes(item.id);
-              const isHighlighted = highlightedId === item.id;
 
-              return (
-                <article
-                  key={item.id}
-                  id={`proposal-${item.id}`}
-                  className={`dossier-card ${isHighlighted ? 'is-highlighted' : ''}`}
-                >
-                  <div className="dossier-top">
-                    <div className="badge-group">
-                      <span className={`badge badge--${item.status}`}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', alignItems: 'center' }}>
+              <select
+                aria-label="Filter by framework pillar"
+                className="field-control"
+                style={{ width: 'auto', padding: '0.38rem 0.7rem', fontSize: '0.8rem' }}
+                value={pillarFilter}
+                onChange={(e) => setPillarFilter(e.target.value as Pillar | 'all')}
+              >
+                <option value="all">All Pillars</option>
+                <option value="listen">Listen</option>
+                <option value="measure">Measure</option>
+                <option value="dismantle">Dismantle</option>
+              </select>
+
+              <input
+                type="search"
+                aria-label="Search proposals"
+                placeholder="Search proposals..."
+                className="field-control"
+                style={{ width: '210px', padding: '0.38rem 0.7rem', fontSize: '0.82rem' }}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div id="tracker-proposal-list" className="tracker-ledger-table">
+            {filtered.length === 0 ? (
+              <div className="tracker-ledger-row">
+                <span className="tracker-pillar-sub">NONE</span>
+                <p className="tracker-proposal-title">No proposals match your current filters.</p>
+                <div />
+              </div>
+            ) : (
+              filtered.map((item) => {
+                const hasEndorsed = endorsedIds.includes(item.id);
+                const isHighlighted = highlightedId === item.id;
+
+                return (
+                  <article
+                    key={item.id}
+                    id={`proposal-${item.id}`}
+                    className={`tracker-ledger-row ${isHighlighted ? 'is-highlighted' : ''}`}
+                  >
+                    <div className="tracker-status-col">
+                      <span className={`tracker-status-tag tracker-status-tag--${item.status}`}>
                         {STATUS_LABELS[item.status]}
                       </span>
-                      <span className="badge badge--pillar">{item.pillar.toUpperCase()}</span>
-                      <span className="mono-label" style={{ color: 'var(--text-muted)' }}>
-                        {item.id}
-                      </span>
+                      <span className="tracker-pillar-sub">{item.pillar}</span>
                     </div>
 
-                    <span className="citation-note">
-                      Submitted {item.submittedAt} · {item.authorLabel}
-                    </span>
-                  </div>
-
-                  <h3 className="chapter-title" style={{ fontSize: '1.28rem', marginBottom: '0.5rem' }}>
-                    {item.title}
-                  </h3>
-                  <p className="mono-label" style={{ color: 'var(--text-muted)', marginBottom: '0.85rem' }}>
-                    Target Office: {item.targetOffice}
-                  </p>
-
-                  <div
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-                      gap: '1rem',
-                    }}
-                  >
                     <div>
-                      <span className="mono-label" style={{ color: 'var(--text-muted)' }}>
-                        Barrier Observed
-                      </span>
-                      <p style={{ fontSize: '0.94rem', marginTop: '0.25rem' }}>
-                        {item.barrierObserved}
-                      </p>
+                      <h2 className="tracker-proposal-title">{item.title}</h2>
                     </div>
-                    <div>
-                      <span className="mono-label" style={{ color: 'var(--text-muted)' }}>
-                        Proposed Action
-                      </span>
-                      <p style={{ fontSize: '0.94rem', marginTop: '0.25rem' }}>
-                        {item.proposedChange}
-                      </p>
-                    </div>
-                  </div>
 
-                  {item.leadershipResponse ? (
-                    <div className="leadership-box">
-                      <div
-                        style={{
-                          display: 'flex',
-                          flexWrap: 'wrap',
-                          justifyContent: 'space-between',
-                          gap: '0.5rem',
-                          marginBottom: '0.4rem',
-                        }}
+                    <div className="tracker-response-col">
+                      <p className="tracker-response-serif">
+                        {item.leadershipResponse
+                          ? item.leadershipResponse.explanation
+                          : 'Awaiting leadership response.'}
+                      </p>
+
+                      <button
+                        type="button"
+                        className={`tracker-cosign-btn ${hasEndorsed ? 'is-endorsed' : ''}`}
+                        onClick={() => onEndorse(item.id)}
+                        aria-pressed={hasEndorsed}
                       >
-                        <span className="mono-label">
-                          Leadership Explanation · {item.leadershipResponse.reviewingBody}
-                        </span>
-                        <span className="citation-note">
-                          Updated {item.leadershipResponse.updatedAt}
-                        </span>
-                      </div>
-                      <p style={{ fontSize: '0.94rem' }}>{item.leadershipResponse.explanation}</p>
-                      {item.leadershipResponse.outcomeDetail && (
-                        <p className="citation-note" style={{ marginTop: '0.45rem', color: 'var(--text-ink)' }}>
-                          Record: {item.leadershipResponse.outcomeDetail}
-                        </p>
-                      )}
+                        {hasEndorsed ? 'CO-SIGNED' : 'CO-SIGN'} ·{' '}
+                        <span className="tabular">{item.endorsements}</span>{' '}
+                        <span aria-hidden="true">→</span>
+                      </button>
                     </div>
-                  ) : (
-                    <div className="leadership-box" style={{ borderLeftColor: 'var(--accent-lavender)' }}>
-                      <span className="mono-label">Awaiting Initial Leadership Response</span>
-                      <p style={{ fontSize: '0.9rem', marginTop: '0.25rem', color: 'var(--text-muted)' }}>
-                        Logged in the public ledger. Under our accountability standard, leadership is
-                        expected to assign a reviewing body and publish a formal rationale.
-                      </p>
-                    </div>
-                  )}
-
-                  <div className="dossier-footer">
-                    <span className="citation-note">
-                      Success Metric: {item.successMetric}
-                    </span>
-                    <button
-                      type="button"
-                      className={`tab-pill ${hasEndorsed ? 'is-active' : ''}`}
-                      onClick={() => onEndorse(item.id)}
-                      aria-pressed={hasEndorsed}
-                    >
-                      {hasEndorsed ? 'Co-Signed' : 'Co-Sign Proposal'} ·{' '}
-                      <span className="tabular">{item.endorsements}</span>
-                    </button>
-                  </div>
-                </article>
-              );
-            })
-          )}
+                  </article>
+                );
+              })
+            )}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      {/* Band 3: Acid Lime Action Band */}
+      <section className="pillar-band-lime" aria-labelledby="move-forward-title">
+        <div className="container">
+          <h2 id="move-forward-title" className="pillar-section-heading">
+            HELP MOVE THEM FORWARD
+          </h2>
+
+          <div className="pillar-table-list">
+            <a
+              href="#tracker-proposal-list"
+              className="pillar-action-row"
+              onClick={(e) => {
+                e.preventDefault();
+                const el = document.getElementById('tracker-proposal-list');
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+              }}
+            >
+              <span className="pillar-row-heading">CO-SIGN A PROPOSAL</span>
+              <span className="pillar-row-desc">
+                Add your name so leaders see who is asking.
+              </span>
+              <span className="pillar-action-arrow" aria-hidden="true">
+                →
+              </span>
+            </a>
+
+            <a
+              href="#/submit"
+              className="pillar-action-row"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('submit');
+              }}
+            >
+              <span className="pillar-row-heading">SUBMIT A PROPOSAL</span>
+              <span className="pillar-row-desc">Name a barrier. Suggest the fix.</span>
+              <span className="pillar-action-arrow" aria-hidden="true">
+                →
+              </span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

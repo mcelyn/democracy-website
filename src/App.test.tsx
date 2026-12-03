@@ -66,9 +66,27 @@ describe('Present ≠ Included Multi-Page Application', () => {
     expect(screen.getByText(/Live Leadership Letter Preview/i)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /WHAT HAPPENS NEXT/i })).toBeInTheDocument();
 
+    const examplesGroup = screen.getByRole('group', { name: /Proposal examples/i });
+    await user.click(within(examplesGroup).getByRole('button', { name: /^LISTEN$/i }));
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText(/Example · LISTEN/i)).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(/Require 14-day student & staff comment periods/i)
+    ).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: /Close/i }));
+    expect(screen.getByLabelText(/PROPOSAL HEADLINE/i)).toHaveValue('');
+
     await user.selectOptions(
-      screen.getByLabelText(/TARGET OFFICE/i),
-      'Student Affairs & Campus Governance'
+      screen.getByLabelText(/ADDRESSEE/i),
+      '__custom__'
+    );
+    await user.type(
+      screen.getByLabelText(/Custom addressee/i),
+      'Dean of Student Life'
+    );
+    await user.type(
+      screen.getByLabelText(/SEND-TO EMAIL/i),
+      'dean@university.edu'
     );
     await user.type(
       screen.getByLabelText(/PROPOSAL HEADLINE/i),
@@ -82,6 +100,8 @@ describe('Present ≠ Included Multi-Page Application', () => {
       screen.getByLabelText(/WHAT WOULD FIX IT\?/i),
       'Provide semester childcare microgrants administered through Financial Aid.'
     );
+
+    expect(screen.getByText(/TO: Dean of Student Life <dean@university\.edu>/i)).toBeInTheDocument();
 
     await user.click(
       screen.getByRole('button', { name: /SEND YOUR IDEA/i })

@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PROPOSAL_TEMPLATES, TARGET_OFFICES } from '../data/seedProposals';
-import { AttributionMode, Pillar, ProposalRecord } from '../types/proposal';
+import { AttributionMode, Pillar, ProposalRecord, ProposalTemplate } from '../types/proposal';
 
 interface SubmissionSectionProps {
   selectedPillar: Pillar;
@@ -9,13 +9,32 @@ interface SubmissionSectionProps {
   onInspectSubmitted: (proposalId: string) => void;
 }
 
+const CUSTOM_ADDRESSEE_OPTION = '__custom__';
+
+function formatExampleLetter(tpl: ProposalTemplate): string {
+  return [
+    `TO: ${tpl.targetOffice}`,
+    'FROM: Campus Community Member',
+    `PILLAR: ${tpl.pillar.toUpperCase()}`,
+    `PROPOSAL: ${tpl.title}`,
+    '',
+    'BARRIER:',
+    tpl.barrierObserved,
+    '',
+    'PROPOSED FIX:',
+    tpl.proposedChange,
+  ].join('\n');
+}
+
 export function SubmissionSection({
   selectedPillar,
   onPillarChange,
   onSubmitProposal,
   onInspectSubmitted,
 }: SubmissionSectionProps) {
-  const [targetOffice, setTargetOffice] = useState<string>(TARGET_OFFICES[0]);
+  const [selectedAddressee, setSelectedAddressee] = useState<string>(TARGET_OFFICES[0]);
+  const [customAddressee, setCustomAddressee] = useState('');
+  const [sendToEmail, setSendToEmail] = useState('');
   const [title, setTitle] = useState('');
   const [barrierObserved, setBarrierObserved] = useState('');
   const [proposedChange, setProposedChange] = useState('');
@@ -24,28 +43,42 @@ export function SubmissionSection({
   const [errorMsg, setErrorMsg] = useState('');
   const [submittedRecord, setSubmittedRecord] = useState<ProposalRecord | null>(null);
   const [copiedNotice, setCopiedNotice] = useState(false);
+  const [activeExample, setActiveExample] = useState<ProposalTemplate | null>(null);
+
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
 
   useEffect(() => {
     setErrorMsg('');
-  }, [title, barrierObserved, proposedChange]);
+  }, [title, barrierObserved, proposedChange, selectedAddressee, customAddressee]);
 
-  const applyTemplate = (templateId: string) => {
-    const found = PROPOSAL_TEMPLATES.find((t) => t.id === templateId);
-    if (!found) return;
-    onPillarChange(found.pillar);
-    setTargetOffice(found.targetOffice);
-    setTitle(found.title);
-    setBarrierObserved(found.barrierObserved);
-    setProposedChange(found.proposedChange);
-  };
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (activeExample) {
+      if (!dialog.open && typeof dialog.showModal === 'function') {
+        dialog.showModal();
+      }
+    } else if (dialog.open && typeof dialog.close === 'function') {
+      dialog.close();
+    }
+  }, [activeExample]);
+
+  const resolvedAddressee =
+    selectedAddressee === CUSTOM_ADDRESSEE_OPTION
+      ? customAddressee.trim() || '[Custom Addressee]'
+      : selectedAddressee;
 
   const formattedAuthor =
     attributionMode === 'confidential'
       ? 'Confidential Channel (Protected Non-Retaliation)'
       : authorName.trim() || 'Campus Community Member';
 
+  const toLine = sendToEmail.trim()
+    ? `TO: ${resolvedAddressee} <${sendToEmail.trim()}>`
+    : `TO: ${resolvedAddressee}`;
+
   const formalLetter = [
-    `TO: ${targetOffice}`,
+    toLine,
     `FROM: ${formattedAuthor}`,
     `PILLAR: ${selectedPillar.toUpperCase()}`,
     `PROPOSAL: ${title.trim() || '[Proposal headline]'}`,
@@ -60,6 +93,14 @@ export function SubmissionSection({
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
 
+    if (
+      selectedAddressee === CUSTOM_ADDRESSEE_OPTION &&
+      !customAddressee.trim()
+    ) {
+      setErrorMsg('Please type a custom addressee or choose one from the dropdown.');
+      return;
+    }
+
     if (!title.trim() || !barrierObserved.trim() || !proposedChange.trim()) {
       setErrorMsg(
         'Please include a proposal headline, the barrier, and what would fix it.'
@@ -72,7 +113,7 @@ export function SubmissionSection({
       id: `PNI-2026-${randomDigits}`,
       title: title.trim(),
       pillar: selectedPillar,
-      targetOffice,
+      targetOffice: resolvedAddressee,
       status: 'submitted',
       submittedAt: new Date().toISOString().slice(0, 10),
       authorLabel:
@@ -107,10 +148,13 @@ export function SubmissionSection({
     setBarrierObserved('');
     setProposedChange('');
     setAuthorName('');
+    setCustomAddressee('');
+    setSendToEmail('');
     setCopiedNotice(false);
   };
 
-  const mailtoHref = `mailto:?subject=${encodeURIComponent(
+  const recipientEmail = encodeURIComponent(sendToEmail.trim());
+  const mailtoHref = `mailto:${recipientEmail}?subject=${encodeURIComponent(
     `[Present ≠ Included] ${title.trim() || 'Institutional Proposal'}`
   )}&body=${encodeURIComponent(formalLetter)}`;
 
@@ -204,18 +248,18 @@ export function SubmissionSection({
           ) : (
             <div className="idea-split-grid">
               <div>
-                <div className="idea-templates-bar">
+                <div className="idea-templates-bar" role="group" aria-label="Proposal examples">
                   <span className="mono-label" style={{ color: 'var(--text-muted)' }}>
-                    Starter prompts:
+                    EXAMPLES:
                   </span>
                   {PROPOSAL_TEMPLATES.map((tpl) => (
                     <button
                       key={tpl.id}
                       type="button"
                       className="tab-pill"
-                      onClick={() => applyTemplate(tpl.id)}
+                      onClick={() => setActiveExample(tpl)}
                     >
-                      {tpl.pillar.toUpperCase()} example
+                      {tpl.pillar.toUpperCase()}
                     </button>
                   ))}
                 </div>
@@ -246,29 +290,68 @@ export function SubmissionSection({
                     </div>
                   </div>
 
-                  {/* 2. Target Institutional Office */}
+                  {/* 2. Addressee */}
                   <div className="idea-form-row">
                     <div className="idea-row-meta">
-                      <label className="idea-row-label" htmlFor="target-office">
-                        TARGET OFFICE
+                      <label className="idea-row-label" htmlFor="target-addressee">
+                        ADDRESSEE
                       </label>
                       <span className="idea-row-hint">Who should answer.</span>
                     </div>
-                    <select
-                      id="target-office"
-                      className="idea-underline-select"
-                      value={targetOffice}
-                      onChange={(e) => setTargetOffice(e.target.value)}
-                    >
-                      {TARGET_OFFICES.map((office) => (
-                        <option key={office} value={office}>
-                          {office}
+                    <div>
+                      <select
+                        id="target-addressee"
+                        className="idea-underline-select"
+                        value={selectedAddressee}
+                        onChange={(e) => setSelectedAddressee(e.target.value)}
+                      >
+                        {TARGET_OFFICES.map((office) => (
+                          <option key={office} value={office}>
+                            {office}
+                          </option>
+                        ))}
+                        <option value={CUSTOM_ADDRESSEE_OPTION}>
+                          Custom Addressee (Type your own)...
                         </option>
-                      ))}
-                    </select>
+                      </select>
+
+                      {selectedAddressee === CUSTOM_ADDRESSEE_OPTION && (
+                        <div style={{ marginTop: '0.85rem' }}>
+                          <label htmlFor="custom-addressee" className="sr-only">
+                            Custom addressee
+                          </label>
+                          <input
+                            id="custom-addressee"
+                            type="text"
+                            className="idea-underline-field"
+                            placeholder="Type a custom addressee (e.g., Dean of Engineering)"
+                            value={customAddressee}
+                            onChange={(e) => setCustomAddressee(e.target.value)}
+                          />
+                        </div>
+                      )}
+                    </div>
                   </div>
 
-                  {/* 3. Proposal Headline */}
+                  {/* 3. Send-to Email */}
+                  <div className="idea-form-row">
+                    <div className="idea-row-meta">
+                      <label className="idea-row-label" htmlFor="send-to-email">
+                        SEND-TO EMAIL
+                      </label>
+                      <span className="idea-row-hint">Optional recipient email.</span>
+                    </div>
+                    <input
+                      id="send-to-email"
+                      type="email"
+                      className="idea-underline-field"
+                      placeholder="e.g., provost@university.edu"
+                      value={sendToEmail}
+                      onChange={(e) => setSendToEmail(e.target.value)}
+                    />
+                  </div>
+
+                  {/* 4. Proposal Headline */}
                   <div className="idea-form-row">
                     <div className="idea-row-meta">
                       <label className="idea-row-label" htmlFor="proposal-title">
@@ -287,7 +370,7 @@ export function SubmissionSection({
                     />
                   </div>
 
-                  {/* 4. Barrier */}
+                  {/* 5. Barrier */}
                   <div className="idea-form-row">
                     <div className="idea-row-meta">
                       <label className="idea-row-label" htmlFor="barrier-observed">
@@ -308,7 +391,7 @@ export function SubmissionSection({
                     />
                   </div>
 
-                  {/* 5. Proposed Fix */}
+                  {/* 6. Proposed Fix */}
                   <div className="idea-form-row">
                     <div className="idea-row-meta">
                       <label className="idea-row-label" htmlFor="proposed-change">
@@ -327,7 +410,7 @@ export function SubmissionSection({
                     />
                   </div>
 
-                  {/* 6. Attribution & Safety Mode */}
+                  {/* 7. Attribution & Safety Mode */}
                   <div className="idea-form-row">
                     <div className="idea-row-meta">
                       <span className="idea-row-label">ATTRIBUTION &amp; SAFETY</span>
@@ -425,6 +508,38 @@ export function SubmissionSection({
           )}
         </div>
       </section>
+
+      {/* Example Pop-up Card Modal */}
+      <dialog
+        ref={dialogRef}
+        className="example-dialog"
+        aria-labelledby="example-dialog-title"
+        onClose={() => setActiveExample(null)}
+        onClick={(e) => {
+          if (e.target === dialogRef.current) {
+            setActiveExample(null);
+          }
+        }}
+      >
+        {activeExample && (
+          <div className="example-dialog-inner">
+            <div className="example-dialog-head">
+              <span id="example-dialog-title" className="mono-label">
+                Example · {activeExample.pillar.toUpperCase()}
+              </span>
+              <button
+                type="button"
+                className="tab-pill"
+                onClick={() => setActiveExample(null)}
+              >
+                Close
+              </button>
+            </div>
+
+            <pre className="idea-letter-pre">{formatExampleLetter(activeExample)}</pre>
+          </div>
+        )}
+      </dialog>
 
       {/* Band 3: Acid Lime — What Happens Next */}
       <section className="pillar-band-lime" aria-labelledby="what-happens-next-title">

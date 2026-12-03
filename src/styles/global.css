@@ -1257,6 +1257,32 @@ a {
   align-items: center;
 }
 
+.example-dialog {
+  width: min(92vw, 560px);
+  padding: 0;
+  border: 1px solid var(--border-ink);
+  background-color: var(--bg-white);
+  color: var(--text-ink);
+  margin: auto;
+}
+
+.example-dialog::backdrop {
+  background-color: rgba(21, 21, 19, 0.62);
+}
+
+.example-dialog-inner {
+  padding: 1.65rem;
+}
+
+.example-dialog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border-ink);
+}
+
 .compact-dark-footer {
   background-color: var(--bg-ink);
   color: var(--text-paper);
